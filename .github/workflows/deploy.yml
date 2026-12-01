@@ -27,14 +27,12 @@ jobs:
 
       - name: Build Application
         # Static export: next build writes the whole site to out/ (HTML, JS, CSS, data, .htaccess).
-        # The site also goes into public/: Plesk's default Document Root for the former Node app was
-        # <app root>/public, so the site works whether the Document Root is the app root or public/.
+        # It goes into public/ of the app directory, which is the Document Root of vsgraph.de.
         run: |
           npm run build
           test -f out/index.html && test -f out/.htaccess
-          cp -a out site-copy
-          mv site-copy out/public
-          test -f out/public/index.html && test -f out/public/.htaccess
+          mkdir release
+          mv out release/public
 
       - name: Prepare server
         uses: appleboy/ssh-action@v1.0.3
@@ -48,7 +46,7 @@ jobs:
             T="${{ secrets.SSH_TARGET_DIR }}"
             T="${T%/}"
             # If an earlier deploy stopped between the two renames, put the last release back first.
-            if [ ! -f "$T/index.html" ] && [ ! -f "$T/server.js" ] && [ -d "$T.prev" ]; then
+            if [ ! -f "$T/public/index.html" ] && [ ! -f "$T/server.js" ] && [ -d "$T.prev" ]; then
               rm -rf "$T"
               mv "$T.prev" "$T"
               echo "Restored the previous release"
@@ -62,7 +60,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           port: 22
-          source: 'out/*,out/.htaccess'
+          source: 'release/public'
           # Upload next to the live app first; the step below swaps it in. Deleting the live
           # directory before uploading took the site down for the length of the upload.
           target: ${{ secrets.SSH_TARGET_DIR }}/../vsgraph-release
@@ -81,7 +79,7 @@ jobs:
             T="${{ secrets.SSH_TARGET_DIR }}"
             T="${T%/}"
             NEW="$(dirname "$T")/vsgraph-release"
-            test -f "$NEW/index.html"
+            test -f "$NEW/public/index.html" && test -f "$NEW/public/.htaccess"
             rm -rf "$T.prev"
             mv "$T" "$T.prev"
             mv "$NEW" "$T"

@@ -6,7 +6,7 @@
 - VSGraph is a static site now. `next build` exports plain HTML, JS and CSS to `out/`, and the web server delivers it without a Node process. The Node app kept going down: Passenger stops it after a few idle minutes and sometimes did not start it again, which answered every request with 500 until a manual restart.
 - The contact form posts to the shared mail script on contact.yinside.de, like lawnetz.de, instead of the `/api/contact` route. The privacy policy says so in section 4.
 - The security headers moved from `next.config.ts` to `public/.htaccess`, with `connect-src` extended to contact.yinside.de.
-- The deploy uploads `out/` and swaps it in; no restart, no logging wrapper. The site is also copied into `public/`, Plesk's default Document Root for the former Node app, so the Document Root does not have to change.
+- The deploy uploads `out/` and swaps it in; no restart, no logging wrapper. It goes into `public/` of the app directory, the Document Root the Node app already had, so nothing changes in Plesk except switching Node.js off.
 
 ### Removed
 - `/api/contact` and the nodemailer dependency. As a side effect, name and message no longer go unescaped into an HTML mail.
