@@ -1,0 +1,27 @@
+Options -Indexes
+
+# Security headers for the static export (formerly sent by next.config.ts).
+# CSP "without nonces": Next's inline scripts and style attributes need 'unsafe-inline'.
+# connect-src allows the contact form to post to the shared mail script on contact.yinside.de.
+# HSTS is not set here: Plesk sends it with the certificate.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://contact.yinside.de; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+</IfModule>
+
+# Hashed build files never change; everything else is revalidated on every request.
+<IfModule mod_headers.c>
+  <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+</IfModule>
+
+# The favicon routes are exported as PNG files without an extension.
+<FilesMatch "^(icon|apple-icon)$">
+  ForceType image/png
+</FilesMatch>
+
+ErrorDocument 404 /404.html

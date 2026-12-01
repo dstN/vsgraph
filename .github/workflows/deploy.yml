@@ -26,13 +26,10 @@ jobs:
       #   run: npm test
 
       - name: Build Application
+        # Static export: next build writes the whole site to out/ (HTML, JS, CSS, data, .htaccess).
         run: |
           npm run build
-          cp -r public .next/standalone/
-          cp -r .next/static .next/standalone/.next/
-          # Passenger starts server.js: our logging wrapper, which then loads Next's own server.
-          mv .next/standalone/server.js .next/standalone/next-server.js
-          cp deploy/server.js .next/standalone/server.js
+          test -f out/index.html && test -f out/.htaccess
 
       - name: Prepare server
         uses: appleboy/ssh-action@v1.0.3
@@ -46,11 +43,9 @@ jobs:
             T="${{ secrets.SSH_TARGET_DIR }}"
             T="${T%/}"
             # If an earlier deploy stopped between the two renames, put the last release back first.
-            if [ ! -f "$T/server.js" ] && [ -f "$T.prev/server.js" ]; then
+            if [ ! -f "$T/index.html" ] && [ ! -f "$T/server.js" ] && [ -d "$T.prev" ]; then
               rm -rf "$T"
               mv "$T.prev" "$T"
-              mkdir -p "$T/tmp"
-              touch "$T/tmp/restart.txt"
               echo "Restored the previous release"
             fi
             mkdir -p "$T"
@@ -62,14 +57,14 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           port: 22
-          source: '.next/standalone/*'
+          source: 'out/*,out/.htaccess'
           # Upload next to the live app first; the step below swaps it in. Deleting the live
           # directory before uploading took the site down for the length of the upload.
           target: ${{ secrets.SSH_TARGET_DIR }}/../vsgraph-release
-          strip_components: 2
+          strip_components: 1
           rm: true
 
-      - name: Post-Deployment Restart
+      - name: Swap in the new release
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -81,10 +76,8 @@ jobs:
             T="${{ secrets.SSH_TARGET_DIR }}"
             T="${T%/}"
             NEW="$(dirname "$T")/vsgraph-release"
-            test -f "$NEW/server.js" && test -f "$NEW/next-server.js"
-            mkdir -p "$NEW/tmp"
+            test -f "$NEW/index.html"
             rm -rf "$T.prev"
             mv "$T" "$T.prev"
             mv "$NEW" "$T"
-            touch "$T/tmp/restart.txt"
             echo "Deployed; the previous release is in $T.prev"

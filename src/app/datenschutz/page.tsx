@@ -43,6 +43,9 @@ export default function DatenschutzPage() {
               <p>
                 Wenn Sie uns per Kontaktformular Anfragen zukommen lassen, werden Ihre Angaben aus dem Anfrageformular inklusive der von Ihnen dort angegebenen Kontaktdaten (Name, E-Mail-Adresse, Nachricht) zwecks Bearbeitung der Anfrage bei uns verarbeitet. Diese Daten geben wir nicht ohne Ihre Einwilligung weiter.
               </p>
+              <p style={{ marginTop: "var(--space-2)" }}>
+                Das Formular sendet Ihre Eingaben verschlüsselt an ein Skript unter contact.yinside.de. Es läuft auf demselben Webspace bei netcup wie diese Website, nicht bei Drittanbietern. Das Skript speichert nichts, sondern leitet Ihre Nachricht sofort als E-Mail an unser Postfach weiter; verwendet wird sie ausschließlich zur Beantwortung Ihrer Anfrage. Für contact.yinside.de schreibt der Webserver ein eigenes Zugriffs- und Fehlerprotokoll mit denselben Verbindungsdaten wie in Abschnitt 2, nicht aber mit dem Inhalt Ihrer Nachricht; es wird nach höchstens 3 Tagen gelöscht.
+              </p>
             </section>
 
           </div>

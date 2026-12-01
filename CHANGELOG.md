@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0] - 2026-12-01
+
+### Changed
+- VSGraph is a static site now. `next build` exports plain HTML, JS and CSS to `out/`, and the web server delivers it without a Node process. The Node app kept going down: Passenger stops it after a few idle minutes and sometimes did not start it again, which answered every request with 500 until a manual restart.
+- The contact form posts to the shared mail script on contact.yinside.de, like lawnetz.de, instead of the `/api/contact` route. The privacy policy says so in section 4.
+- The security headers moved from `next.config.ts` to `public/.htaccess`, with `connect-src` extended to contact.yinside.de.
+- The deploy uploads `out/` and swaps it in; no restart, no logging wrapper.
+
+### Removed
+- `/api/contact` and the nodemailer dependency. As a side effect, name and message no longer go unescaped into an HTML mail.
+- `plesk_entry.js` and `deploy/server.js`.
+
 ## [0.1.2] - 2026-11-23
 
 ### Fixed

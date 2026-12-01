@@ -1,6 +1,9 @@
 import { ImageResponse } from 'next/og';
 import LogoMark from '@/components/layout/LogoMark';
 
+// Rendered once at build time; the static export has no server to render it per request.
+export const dynamic = 'force-static';
+
 // Image metadata
 export const size = {
   width: 32,

@@ -4,6 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
 
+// Shared mail script on the same netcup webspace; it answers with {"success": true} or {"error": "..."}.
+const CONTACT_ENDPOINT = "https://contact.yinside.de/phpmailer.php";
+
 export default function KontaktPage() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "", privacy: false });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -19,7 +22,7 @@ export default function KontaktPage() {
 
     setStatus("loading");
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(CONTACT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -29,11 +32,11 @@ export default function KontaktPage() {
         }),
       });
 
-      if (response.ok) {
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.success) {
         setStatus("success");
         setFormData({ name: "", email: "", message: "", privacy: false });
       } else {
-        const data = await response.json();
         setErrorMessage(data.error || "Fehler beim Senden der Nachricht.");
         setStatus("error");
       }
