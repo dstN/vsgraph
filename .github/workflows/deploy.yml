@@ -27,9 +27,14 @@ jobs:
 
       - name: Build Application
         # Static export: next build writes the whole site to out/ (HTML, JS, CSS, data, .htaccess).
+        # The site also goes into public/: Plesk's default Document Root for the former Node app was
+        # <app root>/public, so the site works whether the Document Root is the app root or public/.
         run: |
           npm run build
           test -f out/index.html && test -f out/.htaccess
+          cp -a out site-copy
+          mv site-copy out/public
+          test -f out/public/index.html && test -f out/public/.htaccess
 
       - name: Prepare server
         uses: appleboy/ssh-action@v1.0.3
