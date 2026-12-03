@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.1] - 2026-12-03
+
+### Security
+- Next.js and eslint-config-next 16.2.9 → 16.4.6. 16.2.9 has several critical advisories (remote code execution in the image optimization API, `use cache` and `next/og`). The static export does not run any of that on the server, but the build does, and the old version should not come back if the site ever runs as a Node app again.
+- `npm audit fix` for baseline-browser-mapping (moderate, build only). `npm audit` reports 0 vulnerabilities.
+
+### Changed
+- Next 16.4 no longer writes the per-segment prefetch files (`__next.*.txt`) into the export; the HTML pages and `.htaccess` are unchanged.
+
 ## [0.2.0] - 2026-12-01
 
 ### Changed
